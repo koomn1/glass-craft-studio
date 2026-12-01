@@ -23,3 +23,4 @@
 - [x] AI persona widget + lead capture
 - [x] Live Playground tab
 - [x] Pitch Mode slideshow
+- [x] Replace the ID badge with exact React Bits JS-CSS Lanyard and verify desktop/mobile dragging, flipping and personalized textures

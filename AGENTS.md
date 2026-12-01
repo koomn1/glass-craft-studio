@@ -1,6 +1,7 @@
 # Project rules
 
-- 3D/spatial effects use CSS 3D transforms + Framer Motion, not three.js/WebGL — keeps the portfolio light on phones.
+- General 3D/spatial effects use CSS 3D transforms + Framer Motion; the explicitly requested React Bits lanyard alone uses lazy-loaded Three.js — preserves the lightweight portfolio while providing the exact badge physics.
+- Preserve the upstream JS-CSS lanyard source in `src/components/react-bits`; personalize WebP textures in a separate client-side helper and mount behind ClientOnly with a static fallback — keeps vendor updates simple and avoids SSR/WebGL coupling.
 - Navigation lives in the bottom `SpatialDock`; sections render one at a time inside `SpatialWindow` with direction-aware 3D transitions — one place to change nav order (`TABS` in `src/routes/index.tsx`).
 - Large moving or full-page surfaces (photo frames, spatial window, backdrop) must not use `backdrop-filter`; reserve live blur for small chrome (dock, ornaments, header) — blur under animation caused visible lag.
 - Pointer parallax writes CSS vars on the owning element via `usePointerParallax`, never on `:root` — avoids page-wide style recalcs.
