@@ -19,10 +19,12 @@ export async function buildLanyardArtwork(photoUrl: string, copy: {
   const QR = await import("qrcode");
   const styles = getComputedStyle(document.body);
   const token = (name: string) => styles.getPropertyValue(name).trim();
-  const paper = token("--card");
-  const ink = token("--foreground");
-  const accent = token("--primary");
-  const muted = token("--muted-foreground");
+  const paper = token("--badge-surface");
+  const depth = token("--badge-depth");
+  const ink = token("--badge-ink");
+  const accent = token("--badge-foil");
+  const highlight = token("--badge-foil-highlight");
+  const muted = token("--badge-muted");
   const create = (width: number, height: number) => {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -42,8 +44,8 @@ export async function buildLanyardArtwork(photoUrl: string, copy: {
   };
   const qr = document.createElement("canvas");
   await QR.toCanvas(qr, buildVCard(), {
-    width: 360, margin: 3, errorCorrectionLevel: "M",
-    color: { dark: hex(ink), light: hex(paper) },
+    width: 380, margin: 4, errorCorrectionLevel: "M",
+    color: { dark: hex(token("--badge-qr-ink")), light: hex(token("--badge-qr-paper")) },
   });
   const text = (ctx: CanvasRenderingContext2D, value: string, y: number, size: number, color = ink) => {
     ctx.textAlign = "center";
@@ -56,48 +58,83 @@ export async function buildLanyardArtwork(photoUrl: string, copy: {
     }
     ctx.fillText(value, 320, y);
   };
+  const foil = (ctx: CanvasRenderingContext2D) => {
+    const gradient = ctx.createLinearGradient(0, 0, 640, 900);
+    gradient.addColorStop(0, accent);
+    gradient.addColorStop(0.36, highlight);
+    gradient.addColorStop(0.6, accent);
+    gradient.addColorStop(1, highlight);
+    return gradient;
+  };
+  const frame = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, radius: number, line: number) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.strokeStyle = foil(ctx);
+    ctx.lineWidth = line;
+    ctx.stroke();
+  };
   for (const ctx of [f, b]) {
-    ctx.fillStyle = paper;
+    const surface = ctx.createLinearGradient(0, 0, 640, 900);
+    surface.addColorStop(0, paper);
+    surface.addColorStop(1, depth);
+    ctx.fillStyle = surface;
     ctx.fillRect(0, 0, 640, 900);
-    ctx.fillStyle = accent;
-    ctx.fillRect(0, 0, 640, 100);
+    frame(ctx, 15, 15, 610, 870, 20, 4);
+    ctx.globalAlpha = 0.35;
+    frame(ctx, 25, 25, 590, 850, 14, 1);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = foil(ctx);
+    ctx.font = '700 34px "YB iOS", sans-serif';
+    ctx.textAlign = "left";
+    ctx.fillText("YB", 56, 130);
+    ctx.textAlign = "right";
+    ctx.font = '600 22px "YB iOS", sans-serif';
+    ctx.fillText("VIP", 584, 126);
   }
+  frame(f, 54, 160, 532, 392, 12, 2);
   f.save();
   f.beginPath();
-  f.roundRect(90, 135, 460, 370, 24);
+  f.roundRect(60, 166, 520, 380, 8);
   f.clip();
-  const scale = Math.max(460 / image.width, 370 / image.height);
-  f.drawImage(image, 320 - image.width * scale / 2, 320 - image.height * scale / 2,
+  const scale = Math.max(520 / image.width, 380 / image.height);
+  f.drawImage(image, 320 - image.width * scale / 2, 356 - image.height * scale / 2,
     image.width * scale, image.height * scale);
   f.restore();
-  text(f, copy.name, 568, 44);
-  text(f, copy.role, 614, 27, muted);
-  text(f, copy.available, 661, 25, accent);
-  f.drawImage(qr, 52, 705, 148, 148);
-  f.textAlign = "left";
-  f.font = '600 26px "YB iOS", sans-serif';
-  f.fillStyle = ink;
-  f.fillText("VET × AI", 226, 767);
-  f.fillStyle = muted;
-  f.font = '500 21px "YB iOS", sans-serif';
-  f.fillText(CONTACT.city, 226, 804);
-  text(b, copy.name, 183, 42);
-  text(b, copy.role, 230, 27, muted);
-  b.drawImage(qr, 140, 280, 360, 360);
-  text(b, copy.scan, 686, 27, accent);
-  text(b, CONTACT.phone, 756, 27);
-  text(b, CONTACT.email, 804, 25, muted);
-  text(b, new URL(CONTACT.url).host, 851, 23, muted);
-  s.fillStyle = accent;
+  text(f, copy.name, 622, 43);
+  text(f, copy.role, 672, 26, muted);
+  f.beginPath();
+  f.moveTo(248, 716);
+  f.lineTo(392, 716);
+  f.strokeStyle = foil(f);
+  f.lineWidth = 2;
+  f.stroke();
+  text(f, "VET × AI", 770, 32, accent);
+  text(f, copy.available, 822, 23, muted);
+  text(b, copy.name, 190, 39);
+  text(b, copy.role, 231, 25, muted);
+  frame(b, 110, 269, 420, 420, 14, 2);
+  b.fillStyle = token("--badge-qr-paper");
+  b.beginPath();
+  b.roundRect(118, 277, 404, 404, 8);
+  b.fill();
+  // No decorative overlays touch the modules or the four-module quiet zone.
+  b.drawImage(qr, 130, 289, 380, 380);
+  text(b, copy.scan, 729, 27, accent);
+  text(b, CONTACT.phone, 776, 25);
+  text(b, CONTACT.email, 815, 23, muted);
+  text(b, new URL(CONTACT.url).host, 850, 22, muted);
+  s.fillStyle = paper;
   s.fillRect(0, 0, 768, 128);
-  s.fillStyle = token("--primary-foreground");
-  s.font = '600 32px "YB iOS", sans-serif';
+  s.fillStyle = accent;
+  s.fillRect(0, 7, 768, 2);
+  s.fillRect(0, 119, 768, 2);
+  s.font = '600 28px "YB iOS", sans-serif';
   s.textAlign = "center";
-  s.fillText("YOUSSEF BADAWY  ·  VET × AI", 384, 76);
+  s.fillText("YB  ·  YOUSSEF BADAWY  ·  VET × AI", 384, 75);
   return {
     front: front.toDataURL("image/webp", 0.92),
-    back: back.toDataURL("image/webp", 0.92),
+    back: back.toDataURL("image/webp", 1),
     strap: strap.toDataURL("image/webp", 0.92),
-    cardColor: hex(paper), strapColor: hex(accent),
+    cardColor: hex(paper), strapColor: hex(paper),
   };
 }

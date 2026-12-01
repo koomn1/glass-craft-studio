@@ -76,6 +76,16 @@
   --peach: oklch(0.92 0.045 62);         /* sand */
   --coral: oklch(0.72 0.14 38);          /* warm accent */
 
+  /* Physical VIP credential — a consistent finish in either site theme. */
+  --badge-surface: oklch(0.23 0.035 190);
+  --badge-depth: oklch(0.16 0.02 190);
+  --badge-ink: oklch(0.96 0.015 80);
+  --badge-muted: oklch(0.76 0.025 180);
+  --badge-foil: oklch(0.77 0.09 85);
+  --badge-foil-highlight: oklch(0.94 0.045 90);
+  --badge-qr-paper: oklch(0.985 0.006 85);
+  --badge-qr-ink: oklch(0.16 0.02 190);
+
   /* Light theme — ivory backdrop */
   --background: oklch(0.975 0.01 75);
   --foreground: oklch(0.20 0.03 210);

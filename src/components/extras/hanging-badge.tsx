@@ -54,6 +54,7 @@ export function HangingBadge() {
           <Suspense fallback={fallback}>
             <Lanyard frontImage={artwork.front} backImage={artwork.back} strapImage={artwork.strap}
               cardColor={artwork.cardColor} strapColor={artwork.strapColor}
+              cornerRadius={0.12} metal="gold" finish="glossy"
               breeze={0} intro={motionOn} interactive={motionOn} />
           </Suspense>
         ) : fallback}
